@@ -1,1 +1,33 @@
+name: Update Top Languages Card
 
+on:
+  schedule:
+    # 毎日0時（UTC）＝日本時間 朝9時に自動実行
+    - cron: '0 0 * * *'
+  # 手動で今すぐ実行するための設定
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-card:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Top Languages SVG
+        uses: vn7n24fzkq/github-profile-summary-cards@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          USERNAME: ${{ github.repository_owner }}
+          THEME: default
+
+      - name: Commit and push generated card
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update top languages card" && git push)
